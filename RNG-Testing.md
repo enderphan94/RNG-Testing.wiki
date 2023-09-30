@@ -132,38 +132,47 @@ However, when working with raw random numbers (or random bits) from a generator,
 
 To apply a chi-squared test in this context, we'll need to:
 1. Load the .bin file.
+
 `con <- readfile("boo.bin","rb")`
 `data <- readBin(con, what = integer(), n = 1000000, endian = "little")`
 `close(con)`
 
 2. Bin the Numbers: Divide the range of possible values into a series of intervals or "bins". Each bin will then have an expected number of values if the generator is truly random. Ensure that the expected count in each bin is sufficiently large (e.g., >5) for the chi-squared test to be valid. For 9,000,000 draws, this would suggest around 3,000 bins (bin=9000000=3000)
+
 `breaks <- seq(min(data), max(data), length.out = 3001)  # This creates 3000 bins`
 
 3. Count Observed Values: For each bin, count the number of values from your generator that fall into that bin.
+
 `observed_counts <- hist(data, breaks = breaks, plot = FALSE)$counts`
 
 4. Calculate Expected Values: If the generator is truly random, each bin should have roughly the same number of values (or a number proportional to its range if the bins are of different sizes).
+
 `expected_probs <- rep(1/length(breaks), length(breaks) - 1)`
 `expected_probs <- expected_probs / sum(expected_probs)  # Ensure they sum up to 1`
 
 5. Perform the Chi-Squared Test: Compare the observed counts to the expected counts using the chi-squared test.
+
 `result <- chisq.test(observed_counts, p = expected_probs)`
 `print(result)`
 
 Note: We can read the first few numbers in R in various formats and see which one seems to produce reasonable values:
 
 Read as 32-bit integer (little-endian)
+
 `int_values <- readBin("filename.bin", what = integer(), n = 25, endian = "little")`
 `print(int_values)`
 
 Read as 32-bit integer (big-endian)
+
 `int_values_big <- readBin("filename.bin", what = integer(), n = 25, endian = "big")`
 `print(int_values_big)`
 
 Read as 64-bit double (little-endian)
+
 `double_values <- readBin("filename.bin", what = double(), n = 12, endian = "little")`
 `print(double_values)`
 
 Read as 64-bit double (big-endian)
+
 `double_values_big <- readBin("filename.bin", what = double(), n = 12, endian = "big")`
 `print(double_values_big)`
