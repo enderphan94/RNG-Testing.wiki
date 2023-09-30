@@ -71,3 +71,99 @@ Once the testing process is complete, the empirical results can be found in the 
 
 
 ## 3. Chi-square Test
+1. Install R via brew
+
+`$brew install R
+`
+
+2. [Install](https://www.rstudio.com/products/rstudio/download/) the latest version of RStudio
+
+Syntax:
+
+`chisq.test() is a function used to perform test.
+`
+
+Syntax of a chi-square test:
+
+`chisq.test(data)`
+
+
+Following is the description of the chi-square test parameters:
+The input data is in the form of a table that contains the count value of the variables in the observation.
+We use chisq.test function to perform the chi-square test of independence in the native stats package in R. For this test, the function requires the contingency table to be in the form of a matrix. Depending on the form of the data, to begin with, this can need an extra step, either combining vectors into a matrix or cross-tabulating the counts among factors in a data frame. 
+We use read.table and as.matrix to read a table as a matrix. While using this, be careful of extra spaces at the end of lines. Also, for extraneous characters on the table, as these can cause errors.
+
+**Evaluation**
+The P-values is calculated and evaluated. We reject the null hypothesis if the p-value that comes out in the result is less than a predetermined significance level, which is 0.05 (the corresponding confidence level is 95%), then we reject the null hypothesis.
+•	H0: The two variables are independent.
+•	H1: The two variables relate to each other.
+
+**Implementation**
+1. Compiling the RNG code to produce an output file, which in this case should be in ASCII format (binary format is below) with each number separated by a new line to allow the program to read the data properly.
+
+2. Import data and read data into a vector or list from the console or file.
+`$ data <- scan("<directory>/<input-data-file>.txt")`
+
+3. Test if the frequency of the drawn numbers is random. A barplot of the frequency of each number will help to get a better idea.
+`$ barplot(table(data))`
+
+<img width="452" alt="image" src="https://github.com/enderphan94/RNG-Testing/assets/15033155/3e1efe50-f021-4310-be5f-c7901de3cf70">
+ 
+Figure 1 Frequency of each number
+
+4. Run the Chi-Square test:
+`$ chisq.test(table(data))`
+Chi-squared test for given probabilities
+
+`data:  table(data)`
+`X-squared = 226.63, df = 255, p-value = 0.8991`
+
+5. Evaluate the p-value
+
+Th p-value is greater than 5% which means that we do not reject the null hypothesis which was that the distribution of the digit was independent.
+
+**Dealing with binary file in R.**
+
+if we’re dealing with raw unscaled random numbers direct from a generator, these are essentially raw entropy and aren't directly suited for a chi-squared test in the form they are in.
+
+The chi-squared test is used to determine if there's a significant association between categorical variables by comparing observed counts to expected counts under the assumption of independence.
+
+However, when working with raw random numbers (or random bits) from a generator, a chi-squared test can be applied in the context of a randomness test. This kind of test will let we determine if the output of our generator is behaving as expected (i.e., is it really random?).
+
+To apply a chi-squared test in this context, we'll need to:
+1. Load the .bin file.
+`con <- readfile("boo.bin","rb")`
+`data <- readBin(con, what = integer(), n = 1000000, endian = "little")`
+`close(con)`
+
+2. Bin the Numbers: Divide the range of possible values into a series of intervals or "bins". Each bin will then have an expected number of values if the generator is truly random. Ensure that the expected count in each bin is sufficiently large (e.g., >5) for the chi-squared test to be valid. For 9,000,000 draws, this would suggest around 3,000 bins (bin=9000000=3000)
+`breaks <- seq(min(data), max(data), length.out = 3001)  # This creates 3000 bins`
+
+3. Count Observed Values: For each bin, count the number of values from your generator that fall into that bin.
+`observed_counts <- hist(data, breaks = breaks, plot = FALSE)$counts`
+
+4. Calculate Expected Values: If the generator is truly random, each bin should have roughly the same number of values (or a number proportional to its range if the bins are of different sizes).
+`expected_probs <- rep(1/length(breaks), length(breaks) - 1)`
+`expected_probs <- expected_probs / sum(expected_probs)  # Ensure they sum up to 1`
+
+5. Perform the Chi-Squared Test: Compare the observed counts to the expected counts using the chi-squared test.
+`result <- chisq.test(observed_counts, p = expected_probs)`
+`print(result)`
+
+Note: We can read the first few numbers in R in various formats and see which one seems to produce reasonable values:
+
+Read as 32-bit integer (little-endian)
+`int_values <- readBin("filename.bin", what = integer(), n = 25, endian = "little")`
+`print(int_values)`
+
+Read as 32-bit integer (big-endian)
+`int_values_big <- readBin("filename.bin", what = integer(), n = 25, endian = "big")`
+`print(int_values_big)`
+
+Read as 64-bit double (little-endian)
+`double_values <- readBin("filename.bin", what = double(), n = 12, endian = "little")`
+`print(double_values)`
+
+Read as 64-bit double (big-endian)
+`double_values_big <- readBin("filename.bin", what = double(), n = 12, endian = "big")`
+`print(double_values_big)`
